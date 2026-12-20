@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>خطة مشروع تصنيف أوراق البطاطس CNN — جامعة بدر بأسيوط</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: #0B1120;
+      color: #F1F5F9;
+      line-height: 1.7;
+    }
+    header {
+      background: #0B1120;
+      border-bottom: 1px solid #1E293B;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { font-weight: 700; font-size: 18px; color: #F8FAFC; text-decoration: none; }
+    nav a { color: #94A3B8; text-decoration: none; margin-left: 16px; font-size: 14px; font-weight: 600; }
+    nav a:hover { color: #34D399; }
+    main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    section { margin-top: 48px; padding-top: 32px; border-top: 1px solid #1E293B; }
+    section:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+    h1 { font-size: 30px; margin: 8px 0 12px; line-height: 1.3; color: #F8FAFC; }
+    h2 { font-size: 24px; margin: 0 0 12px; color: #F8FAFC; }
+    h3 { font-size: 18px; margin: 6px 0 10px; color: #F8FAFC; }
+    h4 { font-size: 15px; margin: 12px 0 8px; color: #F1F5F9; }
+    p { color: #CBD5E1; }
+    .kicker { color: #34D399; font-weight: 700; font-size: 13px; }
+    .lead { color: #CBD5E1; font-size: 16px; max-width: 820px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 12px 0; }
+    .card {
+      background: #111827;
+      border: 1px solid #1E293B;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #94A3B8;
+      margin-bottom: 6px;
+    }
+    .mono { font-family: Consolas, Monaco, monospace; font-size: 12px; }
+    .muted { color: #94A3B8; font-size: 14px; }
+    .bar-track { height: 8px; background: #1E293B; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .alert {
+      background: rgba(120, 53, 15, 0.25);
+      border: 1px solid rgba(180, 83, 9, 0.6);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-top: 20px;
+      color: #FDE68A;
+    }
+    .member-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #1E293B;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+    .report-note {
+      background: #0F172A;
+      border: 1px solid #1E293B;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #CBD5E1;
+    }
+    .subbox {
+      background: #0F172A;
+      border: 1px solid #1E293B;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .subbox-green { background: rgba(6, 78, 59, 0.25); border-color: rgba(16, 185, 129, 0.35); }
+    .subbox ul { margin: 8px 0 0; padding-right: 18px; }
+    .subbox li { margin-bottom: 6px; font-size: 14px; color: #CBD5E1; }
+    .task-item { border: 1px solid #1E293B; background: #0F172A; border-radius: 8px; padding: 12px; font-size: 14px; }
+    .task-item p { margin: 6px 0 0; color: #CBD5E1; }
+    .learn { color: #6EE7B7; font-size: 14px; }
+    .code-wrap { margin-top: 14px; }
+    .code-title { font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #CBD5E1; }
+    pre {
+      background: #070B14;
+      border: 1px solid #1E293B;
+      color: #E2E8F0;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.6;
+      margin: 0;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .tab-btn {
+      border: 1px solid #334155;
+      background: #111827;
+      color: #CBD5E1;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #059669; color: #FFFFFF; border-color: #059669; }
+    table { width: 100%; border-collapse: collapse; background: #111827; border: 1px solid #1E293B; }
+    th, td { padding: 12px; border-bottom: 1px solid #1E293B; text-align: right; font-size: 14px; vertical-align: top; color: #CBD5E1; }
+    th { background: #0F172A; font-size: 13px; color: #94A3B8; }
+    .owner-cell { color: #34D399; }
+    .chk-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1E293B;
+      cursor: pointer;
+      color: #E2E8F0;
+    }
+    .chk-row small { display: block; color: #94A3B8; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a href="#idea" class="brand">مشروع تصنيف البطاطس — جامعة بدر بأسيوط</a>
+      <nav>
+        <a href="#idea">فكرة المشروع</a>
+        <a href="#dataset">الداتاسيت</a>
+        <a href="#team">توزيع الفريق</a>
+        <a href="#report">التقرير والـ Checklist</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="idea">
+      <div class="kicker">Computer Vision Final Project · دليل الفريق المبتدئ</div>
+      <h1>تصنيف أمراض أوراق البطاطس باستخدام CNN</h1>
+      <p class="lead">
+        فكرة المشروع ببساطة: نبني برنامج ذكاء اصطناعي (Convolutional Neural Network) يتعلم من صور أوراق البطاطس
+        ويقدر لما يشوف صورة ورقة جديدة يحدد هي تابعة لأي فئة من الثلاثة:
+        <strong>اللفحة المبكرة (Early Blight)</strong> أو <strong>اللفحة المتأخرة (Late Blight)</strong> أو <strong>ورقة سليمة (Healthy)</strong>.
+        الداتاسيت من Kaggle (<span class="mono">emmarex/plantdisease</span>) وبناخد منه فولدرات البطاطس الثلاثة فقط.
+      </p>
+      <div class="grid-3">
+      <div class="card">
+        <div class="meta-row">
+          <span>خطوة 01</span>
+          <span class="mono">Input Image (256 × 256 × 3) · (128, 128, 3)</span>
+        </div>
+        <h3>1. إدخال الصورة للكمبيوتر</h3>
+        <p>الكمبيوتر لا يرى &quot;ورقة بطاطس&quot;، بل يرى مصفوفة أرقام كبيرة: كل نقطة (Pixel) لها 3 أرقام تمثل الأحمر والأخضر والأزرق (RGB) من 0 إلى 255.</p>
+        <p class="muted"><strong>تفاصيل التقرير:</strong> صور PlantVillage أصلها 256×256 RGB. نثبت الحجم (مثلاً 128×128 أو 224×224) عشان كل الصور تدخل الشبكة بنفس المقاس.</p>
+      </div>
+    
+      <div class="card">
+        <div class="meta-row">
+          <span>خطوة 02</span>
+          <span class="mono">Rescaling (Pixel / 255.0) · [0.0 ... 1.0]</span>
+        </div>
+        <h3>2. توحيد وتصغير الأرقام (Normalization)</h3>
+        <p>بدل ما الأرقام تكون كبيرة من 0 إلى 255، بنقسم كل رقم على 255 عشان تبقى بين 0 و 1. ده بيخلي الموديل يتعلم أسرع وأهدى بدون أخطاء حسابية كبيرة.</p>
+        <p class="muted"><strong>تفاصيل التقرير:</strong> نستخدم Rescaling(1./255) كأول طبقة داخل الموديل أو أثناء تجهيز الداتا، ونطبق Data Augmentation على صور التدريب فقط.</p>
+      </div>
+    
+      <div class="card">
+        <div class="meta-row">
+          <span>خطوة 03</span>
+          <span class="mono">Feature Extraction Filters · (62, 62, 64)</span>
+        </div>
+        <h3>3. فلاتر الالتفاف (Conv2D + ReLU)</h3>
+        <p>تخيل عدسة مكبرة صغيرة (3×3) بتعدي على الورقة كلها حتة حتة: في الأول بتكتشف الخطوط والحواف، وبعدها تكتشف البقع البنية والاصفرار وتميزهم عن اللون الأخضر.</p>
+        <p class="muted"><strong>تفاصيل التقرير:</strong> طبقات Conv2D (مثلاً 32 ثم 64 ثم 128 فلتر، بحجم Kernel 3×3) مع دالة ReLU لحذف القيم السالبة وإبقاء الملامح المهمة.</p>
+      </div>
+    
+      <div class="card">
+        <div class="meta-row">
+          <span>خطوة 04</span>
+          <span class="mono">MaxPooling2D + BatchNorm + Dropout · (128,)</span>
+        </div>
+        <h3>4. ضغط الحجم وتقليل الحفظ (Pooling + Dropout)</h3>
+        <p>Pooling بيلخص الصورة ويصغر حجمها مع الاحتفاظ بأهم نقطة في كل مربع (توفير سرعة وميموري). وDropout بيطفي شوية خلايا عشوائياً أثناء التدريب عشان الموديل ميحفظش الصور صم (Overfitting).</p>
+        <p class="muted"><strong>تفاصيل التقرير:</strong> MaxPooling2D(2,2) يقلل الأبعاد للنصف، ثم GlobalAveragePooling2D أو Flatten يحول الخريطة لمتجه 1D استعداداً للتصنيف.</p>
+      </div>
+    
+      <div class="card">
+        <div class="meta-row">
+          <span>خطوة 05</span>
+          <span class="mono">3-Class Softmax Output · [P(Early), P(Healthy), P(Late)]</span>
+        </div>
+        <h3>5. القرار النهائي (Dense + Softmax)</h3>
+        <p>آخر طبقة بتجمع كل الأدلة وتعطي نسبة احتمال لكل مرض من الثلاثة بحيث مجموعهم = 100%. الكلاس صاحب أعلى نسبة هو تشخيص الموديل النهائي!</p>
+        <p class="muted"><strong>تفاصيل التقرير:</strong> Dense(3, activation=&quot;softmax&quot;) لأن كل صورة تنتمي لفئة واحدة فقط (Mutually Exclusive Single-Label Classification).</p>
+      </div>
+    </div>
+    </section>
+
+    <section id="dataset">
+      <div class="kicker">02. الداتاسيت والفئات الثلاث</div>
+      <h2>مقارنة الفئات وتنبيه عدم التوازن</h2>
+      <div class="grid-3">
+      <div class="card">
+        <div class="meta-row">
+          <span class="mono">Potato___Early_blight</span>
+          <span class="mono">~1000 صورة (46.5%)</span>
+        </div>
+        <h3>اللفحة المبكرة (Early Blight)</h3>
+        <div class="bar-track"><div class="bar-fill" style="width:46.5%;background:#D97706"></div></div>
+        <p>بقع بنية داكنة شبه دائرية (أحياناً على شكل حلقات متداخلة مثل لوحة التصويب)، وغالباً يظهر حولها هالة صفراء بسيطة في نسيج الورقة.</p>
+        <p class="muted"><strong>كيف يميزه الـ CNN:</strong> فلاتر الـ CNN تبحث عن الحواف الدائرية الصغيرة وتغير اللون من الأخضر إلى البني المصفر داخل منتصف الورقة.</p>
+      </div>
+    
+      <div class="card">
+        <div class="meta-row">
+          <span class="mono">Potato___Late_blight</span>
+          <span class="mono">~1000 صورة (46.5%)</span>
+        </div>
+        <h3>اللفحة المتأخرة (Late Blight)</h3>
+        <div class="bar-track"><div class="bar-fill" style="width:46.5%;background:#DC2626"></div></div>
+        <p>بقع كبيرة غير منتظمة الشكل لونها بني غامق أو رمادي مائل للسواد (تبدو كأنها مبللة أو محروقة)، وغالباً تبدأ من أطراف وحواف الورقة وتنتشر بسرعة.</p>
+        <p class="muted"><strong>كيف يميزه الـ CNN:</strong> الـ CNN يميز المساحات الداكنة الواسعة وغير المنتظمة عند حواف الورقة، لكن أحياناً تتشابه مع المراحل المتقدمة من Early Blight.</p>
+      </div>
+    
+      <div class="card">
+        <div class="meta-row">
+          <span class="mono">Potato___healthy</span>
+          <span class="mono">~152 صورة (7%)</span>
+        </div>
+        <h3>ورقة سليمة (Healthy)</h3>
+        <div class="bar-track"><div class="bar-fill" style="width:7%;background:#059669"></div></div>
+        <p>لون أخضر متجانس وواضح، عروق الورقة سليمة بدون أي بقع بنية أو ثقوب أو اصفرار أو تآكل في الأطراف.</p>
+        <p class="muted"><strong>كيف يميزه الـ CNN:</strong> مهم جداً: عدد صور هذا الكلاس في الداتاسيت حوالي 152 صورة فقط مقابل 1000 لكل مرض! لازم نستخدم Class Weights و Augmentation عشان الموديل ميتجاهلوش.</p>
+      </div>
+    </div>
+      <div class="alert">
+        <strong>نقطة مهمة جداً:</strong> فئة Healthy فيها حوالي 152 صورة فقط مقابل 1,000 صورة لكل مرض!
+        لازم نستخدم <strong>Class Weights</strong> أثناء التدريب و <strong>Data Augmentation</strong> على التدريب فقط،
+        ونقيس النجاح بـ <strong>Macro F1-score ≥ 90%</strong> على مجموعة الاختبار غير المرئية.
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="kicker">03. تقسيم العمل على الـ 5 أعضاء</div>
+      <h2>مهام كل عضو وتسليماته للآخرين</h2>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filterMember('all', this)">الكل (5 أعضاء)</button>
+        <button class="tab-btn" onclick="filterMember('keroles', this)">01. كيرلس</button>
+        <button class="tab-btn" onclick="filterMember('kareem', this)">02. كريم</button>
+        <button class="tab-btn" onclick="filterMember('michael', this)">03. مايكل</button>
+        <button class="tab-btn" onclick="filterMember('zahran', this)">04. زهران</button>
+        <button class="tab-btn" onclick="filterMember('mayer', this)">05. ماير</button>
+      </div>
+      
+      <article class="card member-card" data-member="keroles">
+        <div class="member-head">
+          <div>
+            <div class="meta-row">عضو 01 · Keroles · بناء الموديل + تنسيق + تجميع نهائي</div>
+            <h3>كيرلس — مهندس الـ CNN والتكامل النهائي وتنسيق المشروع</h3>
+          </div>
+          <div class="report-note"><strong>في التقرير:</strong> السكشن 10 (CNN Architecture) + تنسيق الـ Notebook النهائي + ملف .keras</div>
+        </div>
+        <p>كيرلس مسؤول عن تنسيق سير العمل بين أعضاء الفريق وتصميم معمارية الشبكة العصبية (CNN)، وتجهيز بيئة العمل على Google Colab، ومراجعة كل تسليم من أعضاء الفريق ودمجهم في Notebook واحد منظم وسليم.</p>
+        <p class="learn"><strong>ماذا ستتعلم؟</strong> هيتعلم إزاي يربط خطوات مشروع Computer Vision كامل من البداية للنهاية، ويفهم دور كل طبقة في الـ CNN.</p>
+        <div class="two-col">
+          <div class="subbox">
+            <h4>بيستلم إيه وممن؟</h4>
+            <ul>
+              <li><strong>من كريم:</strong> الداتا متقسمة (Train / Val / Test) + الـ Class Weights جاهزة</li><li><strong>من مايكل:</strong> أفضل Hyperparameters (Dropout, Epochs, EarlyStopping)</li><li><strong>من زهران:</strong> تأكيد إن Macro F1-score ≥ 90% أو طلب جولة تحسين إضافية</li><li><strong>من ماير:</strong> مسودة التقرير PDF للمراجعة النهائية قبل التسليم</li>
+            </ul>
+          </div>
+          <div class="subbox subbox-green">
+            <h4>بيسلم إيه ولمين؟</h4>
+            <ul>
+              <li><strong>إلى كريم:</strong> فولدرات البطاطس الثلاثة فقط + Seed ثابت (42) وهيكل Google Drive</li><li><strong>إلى مايكل:</strong> كود الـ Baseline CNN Model جاهز للتدريب والتجارب</li><li><strong>إلى زهران:</strong> ملف الموديل النهائي المحفوظ (.keras) للتقييم على Test Set</li><li><strong>إلى ماير:</strong> صورة model.summary() وشرح مبسط لطبقات الـ CNN لسكشن 10 في التقرير</li>
+            </ul>
+          </div>
+        </div>
+        <h4>المهام بالتفصيل:</h4>
+        <div class="two-col">
+          <div class="task-item"><strong>1. تحميل الداتاسيت وعزل فئات البطاطس الثلاث فقط</strong><p>تحميل PlantVillage من Kaggle وحذف فولدرات الطماطم والفلفل، والإبقاء فقط على Potato___Early_blight و Potato___Late_blight و Potato___healthy داخل مجلد موحد على Google Drive.</p></div><div class="task-item"><strong>2. بناء هيكل Google Colab Notebook موحد</strong><p>تقسيم الـ Notebook بعناوين واضحة (1. Setup, 2. EDA, 3. Preprocessing, 4. Baseline CNN, 5. Improved CNN, 6. Evaluation, 7. Insights) عشان كل زميل يشتغل في الجزء بتاعه بدون لخبطة.</p></div><div class="task-item"><strong>3. بناء شبكة CNN من الصفر وشرح طبقاتها</strong><p>بناء 3 بلوكات (Conv2D -&gt; BatchNormalization -&gt; ReLU -&gt; MaxPooling2D) ثم GlobalAveragePooling2D -&gt; Dense(128) -&gt; Dropout(0.4) -&gt; Dense(3, softmax). توثيق عدد الفلاتر (32, 64, 128) وحجم الـ Kernel (3×3) والـ Optimizer (Adam) والـ Loss (sparse_categorical_crossentropy).</p></div><div class="task-item"><strong>4. حفظ الموديل ومراجعة الجودة النهائية</strong><p>تصدير أفضل موديل بصيغة potato_cnn_model.keras ومراجعة قائمة الـ Checklist كاملة مع الفريق وتنظيم بروفة سريعة للمناقشة.</p></div>
+        </div>
+        <div class="code-wrap"><div class="code-title">كود مبدئي لكيرلس: بناء معمارية الـ CNN في Keras</div><pre dir="ltr"><code>import tensorflow as tf
+from tensorflow.keras import layers, models
+
+def build_potato_cnn(input_shape=(128, 128, 3), num_classes=3):
+    model = models.Sequential([
+        layers.Input(shape=input_shape),
+        layers.Rescaling(1./255),
+
+        # Block 1: اكتشاف الحواف والألوان الأساسية
+        layers.Conv2D(32, (3, 3), padding='same', activation='relu'),
+        layers.BatchNormalization(),
+        layers.MaxPooling2D((2, 2)),
+
+        # Block 2: اكتشاف أنماط البقع والحلقات
+        layers.Conv2D(64, (3, 3), padding='same', activation='relu'),
+        layers.BatchNormalization(),
+        layers.MaxPooling2D((2, 2)),
+
+        # Block 3: ملامح المرض الدقيقة
+        layers.Conv2D(128, (3, 3), padding='same', activation='relu'),
+        layers.BatchNormalization(),
+        layers.MaxPooling2D((2, 2)),
+
+        layers.GlobalAveragePooling2D(),
+        layers.Dense(128, activation='relu'),
+        layers.Dropout(0.4),
+        layers.Dense(num_classes, activation='softmax')
+    ])
+
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
+        loss='sparse_categorical_crossentropy',
+        metrics=['accuracy']
+    )
+    return model</code></pre></div>
+      </article>
+    
+      <article class="card member-card" data-member="kareem">
+        <div class="member-head">
+          <div>
+            <div class="meta-row">عضو 02 · Kareem · فحص الصور + التقسيم الطبقي + Augmentation</div>
+            <h3>كريم — مهندس البيانات والاستكشاف والمعالجة (EDA &amp; Preprocessing)</h3>
+          </div>
+          <div class="report-note"><strong>في التقرير:</strong> السكشن 9 (Dataset Exploration, Visualization, Cleaning &amp; Preprocessing)</div>
+        </div>
+        <p>كريم مسؤول عن فهم الداتا بالأرقام والرسومات، والتأكد إن مفيش صور بايظة أو مكررة، وتقسيم الصور تقسيم عادل (70% تدريب، 15% تحقق، 15% اختبار)، وحل مشكلة نقص صور الكلاس السليم (Healthy).</p>
+        <p class="learn"><strong>ماذا ستتعلم؟</strong> هيتعلم إزاي يفحص أي Image Dataset قبل التدريب ويكتشف الـ Class Imbalance ويعمل Data Augmentation بشكل علمي صحيح.</p>
+        <div class="two-col">
+          <div class="subbox">
+            <h4>بيستلم إيه وممن؟</h4>
+            <ul>
+              <li><strong>من كيرلس:</strong> مجلد الداتا النظيف الذي يحتوي على الـ 3 فولدرات فقط على Drive</li>
+            </ul>
+          </div>
+          <div class="subbox subbox-green">
+            <h4>بيسلم إيه ولمين؟</h4>
+            <ul>
+              <li><strong>إلى كيرلس ومايكل:</strong> متغيرات train_ds, val_ds, test_ds + قاموس class_weights</li><li><strong>إلى ماير:</strong> رسمة Bar Chart لتوزيع الفئات + شبكة عينات مصنفة (Sample Grid) + جدول خصائص الصور (256×256, RGB, JPG, 0–255)</li>
+            </ul>
+          </div>
+        </div>
+        <h4>المهام بالتفصيل:</h4>
+        <div class="two-col">
+          <div class="task-item"><strong>1. فحص خصائص الداتا والملفات التالفة (Inspection &amp; Cleaning)</strong><p>كتابة كود يفحص كل الصور: المقاس (256×256)، القنوات (RGB 3 channels)، الامتداد (.JPG)، مدى البكسلات (0–255)، والتأكد من عدم وجود صور تالفة أو مكررة (عن طريق hash).</p></div><div class="task-item"><strong>2. رسم توزيع الفئات وشبكة العينات (EDA Visualizations)</strong><p>رسم Bar Chart يوضح عدد الصور في كل فئة (~1000 Early Blight، ~1000 Late Blight، ~152 Healthy) وشبكة صور 3×3 تعرض عينات واضحة من كل فئة لوضعها في التقرير.</p></div><div class="task-item"><strong>3. التقسيم الطبقي 70 / 15 / 15 (Stratified Split)</strong><p>استخدام train_test_split مع stratify=labels و random_state=42 لتقسيم البيانات: 70% Train، 15% Validation، 15% Test — بحيث يحافظ كل جزء على نفس نسبة الفئات خاصة الكلاس الصغير Healthy.</p></div><div class="task-item"><strong>4. حل عدم التوازن + Augmentation للتدريب فقط</strong><p>حساب class_weight تلقائياً بـ sklearn عشان الكلاس Healthy (152 صورة) ياخد وزن أكبر أثناء التدريب، وتطبيق Data Augmentation (قلب أفقي، دوران خفيف، تكبير بسيط) على Train فقط — وممنوع تماماً لمس Val أو Test!</p></div>
+        </div>
+        <div class="code-wrap"><div class="code-title">كود مبدئي لكريم: التقسيم الطبقي وحساب Class Weights</div><pre dir="ltr"><code>import os, glob
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.utils.class_weight import compute_class_weight
+from tensorflow.keras import layers
+
+# 1. تجميع المسارات والليبلز من الـ 3 فولدرات
+classes = ['Potato___Early_blight', 'Potato___healthy', 'Potato___Late_blight']
+paths, labels = [], []
+for idx, cls in enumerate(classes):
+    files = glob.glob(f'/content/potato_data/{cls}/*.JPG')
+    paths.extend(files)
+    labels.extend([idx] * len(files))
+
+# 2. تقسيم طبقي: 70% Train, 15% Val, 15% Test
+X_train, X_temp, y_train, y_temp = train_test_split(
+    paths, labels, test_size=0.30, stratify=labels, random_state=42
+)
+X_val, X_test, y_val, y_test = train_test_split(
+    X_temp, y_temp, test_size=0.50, stratify=y_temp, random_state=42
+)
+
+# 3. حساب أوزان الفئات لعلاج قلة صور Healthy
+weights = compute_class_weight('balanced', classes=np.unique(y_train), y=y_train)
+class_weights = dict(enumerate(weights))
+print(&quot;Class Weights:&quot;, class_weights)
+
+# 4. Data Augmentation يطبق على صور التدريب فقط!
+data_augmentation = tf.keras.Sequential([
+    layers.RandomFlip(&quot;horizontal_and_vertical&quot;),
+    layers.RandomRotation(0.15),
+    layers.RandomZoom(0.1),
+])</code></pre></div>
+      </article>
+    
+      <article class="card member-card" data-member="michael">
+        <div class="member-head">
+          <div>
+            <div class="meta-row">عضو 03 · Michael · التجارب + منحنيات التدريب + قبل وبعد</div>
+            <h3>مايكل — مهندس التدريب ومراقبة الـ Overfitting وتطوير الأداء</h3>
+          </div>
+          <div class="report-note"><strong>في التقرير:</strong> السكشن 11 (Overfitting Analysis and Applied Solutions — Before &amp; After)</div>
+        </div>
+        <p>مايكل هو اللي بيشغل التجارب ويشوف الموديل بيتعلم بجد ولا &quot;بيحفظ&quot; صور التدريب (Overfitting). مهمته الأساسية يثبت بالصور والأرقام حالة الموديل قبل التحسين وبعد التحسين.</p>
+        <p class="learn"><strong>ماذا ستتعلم؟</strong> هيتعلم يقرأ منحنيات Accuracy و Loss، ويكتشف الـ Overfitting بعينه، ويستخدم تقنيات مثل Dropout و EarlyStopping.</p>
+        <div class="two-col">
+          <div class="subbox">
+            <h4>بيستلم إيه وممن؟</h4>
+            <ul>
+              <li><strong>من كريم:</strong> بيانات Train / Val الجاهزة + دالة Augmentation + class_weights</li><li><strong>من كيرلس:</strong> كود الموديل الأساسي (Baseline CNN)</li>
+            </ul>
+          </div>
+          <div class="subbox subbox-green">
+            <h4>بيسلم إيه ولمين؟</h4>
+            <ul>
+              <li><strong>إلى كيرلس:</strong> ملخص التجارب وأفضل إعدادات (Epochs, Learning Rate, Dropout)</li><li><strong>إلى زهران:</strong> الموديل المحسّن النهائي بعد استقرار الـ Validation Loss</li><li><strong>إلى ماير:</strong> صورتان لمنحنيات التدريب (Before vs After Overfitting) + جدول مقارنة النتائج لسكشن 11 في التقرير</li>
+            </ul>
+          </div>
+        </div>
+        <h4>المهام بالتفصيل:</h4>
+        <div class="two-col">
+          <div class="task-item"><strong>1. تجربة أولى: تدريب Baseline بدون Augmentation أو Dropout</strong><p>تشغيل الموديل البسيط لـ 20 Epoch وحفظ منحنيات Training vs Validation Accuracy &amp; Loss. غالباً سنلاحظ إن Train Acc وصل 98% بينما Val Acc أقل أو Val Loss بدأ يطلع لفوق (ده دليل الـ Overfitting).</p></div><div class="task-item"><strong>2. تطبيق حلول الـ Overfitting وتوثيق كل خطوة</strong><p>تشغيل التجربة الثانية مع تفعيل: Data Augmentation على التدريب + BatchNormalization + Dropout(0.4) + EarlyStopping(monitor=&quot;val_loss&quot;, patience=5, restore_best_weights=True) + ReduceLROnPlateau.</p></div><div class="task-item"><strong>3. عمل مقارنة &quot;قبل وبعد&quot; (Evidence Before &amp; After)</strong><p>شرط أساسي في ملف الجامعة (بند 8): ممنوع نقول عالجنا الـ Overfitting من غير دليل! لازم نطلع صورة لرسومات التجربة الأولى وصورة للتجربة الثانية وجدول يوضح فرق الفجوة بين Train و Val.</p></div>
+        </div>
+        <div class="code-wrap"><div class="code-title">كود مبدئي لمايكل: Callbacks ورسم منحنيات قبل وبعد</div><pre dir="ltr"><code>from tensorflow.keras.callbacks import EarlyStopping, ReduceLROnPlateau, ModelCheckpoint
+import matplotlib.pyplot as plt
+
+callbacks = [
+    EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True),
+    ReduceLROnPlateau(monitor='val_loss', factor=0.5, patience=3, min_lr=1e-6),
+    ModelCheckpoint('best_potato_model.keras', monitor='val_f1', mode='max', save_best_only=True)
+]
+
+history = model.fit(
+    train_ds,
+    validation_data=val_ds,
+    epochs=25,
+    class_weight=class_weights,
+    callbacks=callbacks
+)
+
+# رسم منحنى الدقة والخسارة للتقرير (Before / After)
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+axes[0].plot(history.history['accuracy'], label='Train Acc')
+axes[0].plot(history.history['val_accuracy'], label='Val Acc')
+axes[0].set_title('Model Accuracy'); axes[0].legend()
+
+axes[1].plot(history.history['loss'], label='Train Loss')
+axes[1].plot(history.history['val_loss'], label='Val Loss')
+axes[1].set_title('Model Loss'); axes[1].legend()
+plt.savefig('training_curves.png', dpi=200)</code></pre></div>
+      </article>
+    
+      <article class="card member-card" data-member="zahran">
+        <div class="member-head">
+          <div>
+            <div class="meta-row">عضو 04 · Zahran · اختبار Test Set + Macro F1 + الـ 3 Insights</div>
+            <h3>زهران — مهندس التقييم النهائي وتحليل الأخطاء والـ Data Insights</h3>
+          </div>
+          <div class="report-note"><strong>في التقرير:</strong> السكاشن 12 و 13 (Evaluation, Error Analysis &amp; 3 Evidence-Based Insights)</div>
+        </div>
+        <p>زهران هو &quot;حكم المباراة&quot; في المشروع! بيستلم الموديل النهائي ويختبره مرة واحدة فقط على صور الـ Test Set اللي الموديل مشافهاش أبداً، ويطلع كل أرقام التقييم الإلزامية ويستنتج 3 Insights مدعومة بالأدلة.</p>
+        <p class="learn"><strong>ماذا ستتعلم؟</strong> هيتعلم الفرق بين Accuracy و Macro F1-score (المهم جداً مع الداتا غير المتوازنة)، ويفهم الـ Confusion Matrix ويحلل أخطاء الموديل.</p>
+        <div class="two-col">
+          <div class="subbox">
+            <h4>بيستلم إيه وممن؟</h4>
+            <ul>
+              <li><strong>من مايكل وكيرلس:</strong> أفضل موديل متدرب (best_potato_model.keras)</li><li><strong>من كريم:</strong> مجموعة الاختبار المخفية (test_ds) التي لم تُستخدم في التدريب</li>
+            </ul>
+          </div>
+          <div class="subbox subbox-green">
+            <h4>بيسلم إيه ولمين؟</h4>
+            <ul>
+              <li><strong>إلى كيرلس:</strong> تنبيه فوري لو الـ Macro F1-score أقل من 90% عشان يتم تحسين الموديل</li><li><strong>إلى ماير:</strong> رسمة Confusion Matrix + جدول Classification Report + صور أمثلة صح وغلط + 3 Insights + نقاط الضعف (Limitations) لسكاشن 12 و 13</li>
+            </ul>
+          </div>
+        </div>
+        <h4>المهام بالتفصيل:</h4>
+        <div class="two-col">
+          <div class="task-item"><strong>1. حساب Macro F1-score والتأكد من هدف ≥ 90% (0.90)</strong><p>تقييم الموديل على test_ds وحساب Test Loss و Test Accuracy و Macro F1-score. لو النتيجة مثلاً 93% بنوثقها، ولو أقل من 90% نرجع نحسن مع كيرلس ومايكل (أو نوثق المحاولات والأسباب بأمانة كما ينص البند 9).</p></div><div class="task-item"><strong>2. رسم Confusion Matrix واستخراج Classification Report</strong><p>عرض جدول Precision و Recall و F1-score و Support لكل فئة على حدة + Macro Avg و Weighted Avg، مع مصفوفة ارتباك واضحة الأسماء.</p></div><div class="task-item"><strong>3. تحليل الأخطاء (Prediction &amp; Error Analysis)</strong><p>عرض شبكة صور فيها أمثلة تنبؤات صحيحة وأمثلة خاطئة مع كتابة True Label و Predicted Label. شرح سبب اللخبطة (مثلاً تشابه بقع Early Blight المتقدمة مع Late Blight) ومناقشة حدود الموديل على صور الحقل الحقيقية ذات الخلفيات المعقدة.</p></div><div class="task-item"><strong>4. كتابة 3 Data Insights مدعومة بالأدلة (بند 11 إلزامي)</strong><p>مثال 1: تأثير عدم توازن Healthy (7% فقط من الداتا) قبل وبعد class_weight. مثال 2: سبب التداخل البصري بين Early و Late Blight. مثال 3: تأثير Data Augmentation في تقليل فجوة الـ Overfitting.</p></div>
+        </div>
+        <div class="code-wrap"><div class="code-title">كود مبدئي لزهران: التقييم الإلزامي ومصفوفة الارتباك</div><pre dir="ltr"><code>import numpy as np
+from sklearn.metrics import classification_report, confusion_matrix, f1_score
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# 1. التنبؤ على صور الـ Test غير المرئية
+y_true, y_pred = [], []
+for images, labels in test_ds:
+    preds = model.predict(images, verbose=0)
+    y_true.extend(labels.numpy())
+    y_pred.extend(np.argmax(preds, axis=1))
+
+# 2. حساب Macro F1-score الإلزامي (الهدف &gt;= 0.90)
+macro_f1 = f1_score(y_true, y_pred, average='macro')
+print(f&quot;Test Macro F1-score: {macro_f1:.4f}&quot;)
+
+# 3. تقرير التصنيف الكامل
+target_names = ['Early Blight', 'Healthy', 'Late Blight']
+print(classification_report(y_true, y_pred, target_names=target_names, digits=4))
+
+# 4. رسم Confusion Matrix
+cm = confusion_matrix(y_true, y_pred)
+plt.figure(figsize=(6, 5))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Greens',
+            xticklabels=target_names, yticklabels=target_names)
+plt.xlabel('Predicted Label'); plt.ylabel('True Label')
+plt.title(f'Confusion Matrix (Macro F1 = {macro_f1:.2%})')
+plt.savefig('confusion_matrix.png', dpi=200)</code></pre></div>
+      </article>
+    
+      <article class="card member-card" data-member="mayer">
+        <div class="member-head">
+          <div>
+            <div class="meta-row">عضو 05 · Mayer · مهام واضحة وخفيفة بدون تعقيد برمجي</div>
+            <h3>ماير — منسق التقرير النهائي والـ Documentation والمهمة الجانبية</h3>
+          </div>
+          <div class="report-note"><strong>في التقرير:</strong> السكاشن 6 و 7 و 8 و 14 + تنسيق التقرير الكامل وتصدير الـ PDF النهائي</div>
+        </div>
+        <p>تم تخصيص مهام ماير بحيث تكون واضحة ومحددة ومن غير برمجة معقدة: تجميع الصور والنتائج الجاهزة من زملائه في قالب تقرير احترافي مطابق لترتيب الجامعة (PDF)، وتوثيق المصادر والـ Checklist، وتحضير ملف أسئلة المناقشة.</p>
+        <p class="learn"><strong>ماذا ستتعلم؟</strong> هيفهم قصة المشروع كاملة، ويعرف معنى كل رسمة ونتيجة بياخدها من زمايله عشان يكون جاهز لأي سؤال في المناقشة.</p>
+        <div class="two-col">
+          <div class="subbox">
+            <h4>بيستلم إيه وممن؟</h4>
+            <ul>
+              <li><strong>من كريم:</strong> رسمة توزيع الداتا + شبكة العينات + جدول خصائص الصور</li><li><strong>من كيرلس:</strong> ملخص معمارية الـ CNN + رابط Google Colab النهائي</li><li><strong>من مايكل:</strong> صورتا منحنيات التدريب (Before vs After Overfitting)</li><li><strong>من زهران:</strong> الـ Confusion Matrix + Classification Report + أمثلة الأخطاء + الـ 3 Insights</li>
+            </ul>
+          </div>
+          <div class="subbox subbox-green">
+            <h4>بيسلم إيه ولمين؟</h4>
+            <ul>
+              <li><strong>إلى كيرلس والفريق:</strong> ملف التقرير النهائي بصيغة PDF مطابق تماماً لهيكل الجامعة (9 سكاشن)</li><li><strong>إلى كل أعضاء الفريق:</strong> ورقة مراجعة سريعة (أهم 8 أسئلة في المناقشة) + قائمة فحص التسليم النهائي</li>
+            </ul>
+          </div>
+        </div>
+        <h4>المهام بالتفصيل:</h4>
+        <div class="two-col">
+          <div class="task-item"><strong>1. تصميم صفحة الغلاف وفهرس المحتويات (Cover Page &amp; TOC)</strong><p>وضع شعار جامعة بدر بأسيوط (BUA)، اسم الكلية (School of AI &amp; Data Management)، اسم المادة، عنوان المشروع، وأسماء الـ 5 أعضاء والـ IDs والسكشن.</p></div><div class="task-item"><strong>2. كتابة المقدمة ووصف الداتاسيت وجدول الأدوار</strong><p>كتابة مقدمة بسيطة عن أهمية اكتشاف أمراض البطاطس مبكراً، وضع رابط Kaggle الرسمي، أسماء الـ 3 كلاسات، الرخصة (License)، وجدول يوضح دور كل واحد من الـ 5 أعضاء.</p></div><div class="task-item"><strong>3. تجميع الرسومات والنتائج في التقرير وتنسيقها</strong><p>استلام كل صورة وجدول جاهز من كريم وكيرلس ومايكل وزهران ووضعهم تحت العناوين الـ 9 المطلوبة في ملف الجامعة مع كتابة تعليق توضيحي سطرين تحت كل صورة.</p></div><div class="task-item"><strong>4. المهمة الجانبية: المراجع والـ Checklist وملف المناقشة</strong><p>كتابة قسم المراجع (Appendix &amp; References)، والتأكد من وجود كل ملفات التسليم (.pdf, .ipynb, .keras)، وتجهيز ملخص مبسط لأسئلة المناقشة لكل الفريق.</p></div>
+        </div>
+        
+      </article>
+    
+    </section>
+
+    <section id="report">
+      <div class="kicker">04. هيكل التقرير والـ Checklist وأسئلة المناقشة</div>
+      <h2>ترتيب التقرير الرسمي (9 أقسام)</h2>
+      <table>
+        <thead>
+          <tr><th>القسم</th><th>العنوان</th><th>المسؤول</th><th>المحتوى</th></tr>
+        </thead>
+        <tbody>
+      <tr>
+        <td class="mono">Section 1 (PDF #6)</td>
+        <td><strong>صفحة الغلاف وفهرس المحتويات</strong><br><span class="mono muted">Cover Page &amp; Table of Contents</span></td>
+        <td class="owner-cell"><strong>ماير</strong></td>
+        <td>شعار BUA، عنوان المشروع، أسماء الـ 5 طلاب والسكشن، وفهرس العناوين.</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">Section 2 (PDF #7)</td>
+        <td><strong>المقدمة وهدف المشروع</strong><br><span class="mono muted">Introduction &amp; Project Objective</span></td>
+        <td class="owner-cell"><strong>ماير</strong></td>
+        <td>فكرة تصنيف أوراق البطاطس (3 فئات) وأهمية الـ CNN في الزراعة الذكية.</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">Section 3 (PDF #8)</td>
+        <td><strong>وصف الداتاسيت والمصدر وتوزيع الفريق</strong><br><span class="mono muted">Dataset Description, Source &amp; Team Contributions</span></td>
+        <td class="owner-cell"><strong>ماير + كريم</strong></td>
+        <td>رابط Kaggle، أسماء الفئات وأعدادها، الرخصة، وجدول مساهمة كل عضو.</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">Section 4 (PDF #9)</td>
+        <td><strong>الاستكشاف والتنظيف والمعالجة</strong><br><span class="mono muted">Dataset Exploration, Visualization &amp; Preprocessing</span></td>
+        <td class="owner-cell"><strong>كريم</strong></td>
+        <td>رسمة توزيع الفئات، شبكة العينات، أبعاد الصور، تقسيم 70/15/15، Augmentation، وClass Weights.</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">Section 5 (PDF #10)</td>
+        <td><strong>بناء شبكة الـ CNN وإعدادات التدريب</strong><br><span class="mono muted">CNN Architecture, Configuration &amp; Training</span></td>
+        <td class="owner-cell"><strong>كيرلس</strong></td>
+        <td>شرح الطبقات (Conv2D, ReLU, Pool, Dropout, Softmax)، الـ Optimizer، الـ Batch Size والـ Epochs.</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">Section 6 (PDF #11)</td>
+        <td><strong>تحليل الـ Overfitting والحلول المطبقة</strong><br><span class="mono muted">Overfitting Analysis &amp; Applied Solutions</span></td>
+        <td class="owner-cell"><strong>مايكل</strong></td>
+        <td>منحنيات Accuracy و Loss قبل وبعد الحلول + جدول يثبت تحسن الأداء.</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">Section 7 (PDF #12)</td>
+        <td><strong>التقييم الإلزامي على الـ Test Set</strong><br><span class="mono muted">Evaluation: Macro F1, Confusion Matrix &amp; Report</span></td>
+        <td class="owner-cell"><strong>زهران</strong></td>
+        <td>قيمة Macro F1 (الهدف ≥ 90%)، مصفوفة الارتباك، Classification Report، Test Acc/Loss.</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">Section 8 (PDF #13)</td>
+        <td><strong>تحليل الأخطاء والـ 3 Insights والخاتمة</strong><br><span class="mono muted">Prediction Examples, Error Analysis, Insights &amp; Conclusion</span></td>
+        <td class="owner-cell"><strong>زهران + ماير</strong></td>
+        <td>أمثلة صح وغلط، أسباب اللخبطة، حدود الموديل، 3 Insights مدعومة بالأدلة، والخاتمة.</td>
+      </tr>
+    
+      <tr>
+        <td class="mono">Section 9 (PDF #14)</td>
+        <td><strong>الملحق: رابط الكود والمراجع</strong><br><span class="mono muted">Appendix: Colab Notebook, Code &amp; References</span></td>
+        <td class="owner-cell"><strong>ماير + كيرلس</strong></td>
+        <td>رابط Google Colab + مراجع PlantVillage و Keras.</td>
+      </tr>
+    </tbody>
+      </table>
+
+      <div class="card">
+        <h3>قائمة الفحص قبل التسليم النهائي</h3>
+        
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-1" onchange="saveChecks()" />
+        <span>
+          <strong>الفريق مكون من 5 طلاب من نفس السكشن ومكتوب دور كل عضو في التقرير</strong>
+          <small>المسؤول: ماير وكيرلس · Section 3 &amp; 14</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-2" onchange="saveChecks()" />
+        <span>
+          <strong>استخدام 3 فئات بطاطس فقط (Early_blight, Late_blight, healthy) مع ذكر رابط Kaggle والرخصة</strong>
+          <small>المسؤول: كريم وماير · Section 2</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-3" onchange="saveChecks()" />
+        <span>
+          <strong>عرض شبكة عينات مصنفة ورسم توزيع الفئات وفحص الأبعاد (256×256 RGB)</strong>
+          <small>المسؤول: كريم · Section 5</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-4" onchange="saveChecks()" />
+        <span>
+          <strong>تقسيم 70% Train / 15% Val / 15% Test بـ Stratification + Augmentation على Train فقط</strong>
+          <small>المسؤول: كريم · Section 6</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-5" onchange="saveChecks()" />
+        <span>
+          <strong>معالجة نقص صور Healthy (152 صورة) باستخدام Class Weights وتبريرها</strong>
+          <small>المسؤول: كريم · Section 6</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-6" onchange="saveChecks()" />
+        <span>
+          <strong>بناء CNN أصلي وشرح طبقات Conv2D و Pooling و Flatten/GAP و Dense و Dropout و Softmax</strong>
+          <small>المسؤول: كيرلس · Section 7</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-7" onchange="saveChecks()" />
+        <span>
+          <strong>رسم منحنيات التدريب والتحقق + إثبات علاج الـ Overfitting بدليل قبل وبعد</strong>
+          <small>المسؤول: مايكل · Section 8</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-8" onchange="saveChecks()" />
+        <span>
+          <strong>تقييم نهائي على Test Set غير مرئي وتحقيق Macro F1-score ≥ 90% مع Confusion Matrix و Classification Report</strong>
+          <small>المسؤول: زهران · Section 9</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-9" onchange="saveChecks()" />
+        <span>
+          <strong>عرض أمثلة تنبؤات صحيحة وخاطئة ومناقشة أسباب التشابه والقيود الخارجية</strong>
+          <small>المسؤول: زهران · Section 10</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-10" onchange="saveChecks()" />
+        <span>
+          <strong>كتابة 3 Data Insights على الأقل مدعومة برسومات أو جداول أو صور حقيقية</strong>
+          <small>المسؤول: زهران · Section 11</small>
+        </span>
+      </label>
+    
+      <label class="chk-row">
+        <input type="checkbox" data-chk="chk-11" onchange="saveChecks()" />
+        <span>
+          <strong>تجهيز ملفات التسليم: التقرير (.pdf) + كود Colab (.ipynb) + الموديل (.keras)</strong>
+          <small>المسؤول: كيرلس وماير · Section 13</small>
+        </span>
+      </label>
+    
+      </div>
+
+      <h3>أهم أسئلة المناقشة وإجابتها ببساطة</h3>
+      <div class="grid-3">
+      <div class="card">
+        <div class="meta-row">مهم لـ: الجميع (خاصة زهران وماير)</div>
+        <h4>ليه اختارتوا Macro F1-score كمعيار أساسي ومش الـ Accuracy بس؟</h4>
+        <p>لأن الداتا غير متوازنة: مرض Early و Late كل واحد 1000 صورة، بينما Healthy 152 صورة فقط. لو الموديل أهمل الـ Healthy هيجيب Accuracy عالية غلط، لكن Macro F1 بيعطي وزن متساوي للـ 3 فئات فيكشف أي تقصير في الكلاس الصغير.</p>
+      </div>
+    
+      <div class="card">
+        <div class="meta-row">مهم لـ: الجميع (خاصة كريم)</div>
+        <h4>ليه بنعمل Data Augmentation على الـ Train Set بس ومش على Test Set؟</h4>
+        <p>لأن الـ Augmentation هدفه تنويع أمثلة المذاكرة للموديل عشان ميحفظش الصور. أما الـ Validation والـ Test لازم يفضلوا صور حقيقية خام عشان نقيس أداء الموديل بعدالة.</p>
+      </div>
+    
+      <div class="card">
+        <div class="meta-row">مهم لـ: الجميع (خاصة كيرلس ومايكل)</div>
+        <h4>إيه الفرق بين Conv2D و MaxPooling2D و Dropout؟</h4>
+        <p>Conv2D بتستخرج الملامح (حواف وبقع)، وMaxPooling بتصغر حجم الصورة وتحتفظ بأهم ملمح، وDropout بتطفي نسبة من الخلايا عشوائياً وقت التدريب عشان تمنع الحفظ (Overfitting).</p>
+      </div>
+    
+      <div class="card">
+        <div class="meta-row">مهم لـ: الجميع (خاصة زهران وماير)</div>
+        <h4>لو صورنا ورقة بطاطس من غيط حقيقي بكاميرا الموبايل هل الموديل هيشتغل بنفس الكفاءة؟</h4>
+        <p>غالباً الدقة هتقل شوية (وهذه من الـ Limitations اللي بنكتبها في التقرير)، لأن صور PlantVillage متصورة في معمل بورقة واحدة على خلفية رمادية موحدة، بعكس الحقل اللي فيه تربة وشمس وأوراق متداخلة.</p>
+      </div>
+    </div>
+    </section>
+  </main>
+
+  <script>
+    function filterMember(id, btn) {
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.member-card').forEach(function(el) {
+        el.style.display = (id === 'all' || el.getAttribute('data-member') === id) ? 'block' : 'none';
+      });
+    }
+    function saveChecks() {
+      var checked = [];
+      document.querySelectorAll('[data-chk]').forEach(function(cb) {
+        if (cb.checked) checked.push(cb.getAttribute('data-chk'));
+      });
+      try { localStorage.setItem('potato-cnn-standalone-checks', JSON.stringify(checked)); } catch(e) {}
+    }
+    (function loadChecks() {
+      try {
+        var saved = JSON.parse(localStorage.getItem('potato-cnn-standalone-checks') || '[]');
+        document.querySelectorAll('[data-chk]').forEach(function(cb) {
+          cb.checked = saved.indexOf(cb.getAttribute('data-chk')) !== -1;
+        });
+      } catch(e) {}
+    })();
+  </script>
+</body>
+</html>
